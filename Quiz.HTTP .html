@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>Punk Quiz</title>
+
+<style>
+
+body{
+background:black;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+h1{
+color:#39ff14;
+text-shadow:0 0 10px #39ff14;
+}
+
+button{
+padding:12px 25px;
+margin:10px;
+border:none;
+cursor:pointer;
+font-size:16px;
+}
+
+.startBtn{background:#ff0055;color:white;}
+.nextBtn{background:red;color:white;}
+
+.container{
+max-width:700px;
+margin:auto;
+padding:20px;
+}
+
+.answers{
+text-align:left;
+margin-top:20px;
+}
+
+.timer{
+color:yellow;
+font-size:20px;
+margin-bottom:10px;
+}
+
+.answerPoster{
+border:2px dashed white;
+padding:10px;
+margin:10px;
+}
+
+.correctAnswer{
+color:lime;
+text-shadow:0 0 10px lime;
+}
+
+.userAnswer{
+color:#ff4da6;
+text-shadow:0 0 10px #ff4da6;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<!-- START SCREEN -->
+
+<div id="start" class="container">
+
+<h1>PUNK QUIZ</h1>
+
+<p>Velg vanskelighetsgrad</p>
+
+<button class="startBtn" onclick="startQuiz('easy')">Enkel</button>
+<button class="startBtn" onclick="startQuiz('medium')">Viderekommen</button>
+<button class="startBtn" onclick="startQuiz('hard')">Ekspert</button>
+<button class="startBtn" onclick="startQuiz('punk')">Born & Raised Punk</button>
+
+</div>
+
+
+<!-- QUIZ -->
+
+<div id="quiz" class="container" style="display:none">
+
+<div class="timer">Tid: <span id="time">20</span></div>
+
+<h2 id="question"></h2>
+
+<div id="answers" class="answers"></div>
+
+<button class="nextBtn" onclick="nextQuestion()">Neste</button>
+
+</div>
+
+
+<!-- RESULT -->
+
+<div id="result" class="container" style="display:none">
+
+<h2>Quiz ferdig</h2>
+
+<p id="score"></p>
+
+<h3>Riktige svar</h3>
+
+<div id="review"></div>
+
+<button onclick="location.reload()">Tilbake</button>
+
+</div>
+
+
+
+<script>
+
+let questionsEasy=[
+{
+q:"Hvilket band lagde 'Blitzkrieg Bop'?",
+options:["Sex Pistols","Ramones","The Clash","Green Day"],
+correct:1
+},
+
+{
+q:"Hvor startet punk?",
+options:["London","New York","Berlin","Tokyo"],
+correct:1
+},
+
+{
+q:"Hvilket band ga ut 'London Calling'?",
+options:["The Clash","Ramones","Misfits","Dead Kennedys"],
+correct:0
+},
+
+{
+q:"Hva er typisk tempo i punk?",
+options:["Veldig raskt","Langsomt","Jazz tempo","Orkester"],
+correct:0
+},
+
+{
+q:"Hva symboliserer ofte punk?",
+options:["Opprør","Luksus","Disco","Opera"],
+correct:0
+},
+
+{
+q:"Hvilket band hadde Johnny Rotten?",
+options:["Sex Pistols","Black Flag","Ramones","NOFX"],
+correct:0
+},
+
+{
+q:"Hvilket instrument er vanligst?",
+options:["Gitar","Fiolin","Saksofon","Piano"],
+correct:0
+},
+
+{
+q:"Hvilket band er amerikansk punk?",
+options:["Dead Kennedys","ABBA","Queen","Metallica"],
+correct:0
+},
+
+{
+q:"Hvem sang 'Holiday in the Sun'?",
+options:["Sex Pistols","Ramones","The Clash","Bad Religion"],
+correct:0
+},
+
+{
+q:"Hva handler punk ofte om?",
+options:["Politikk og protest","Romantikk","Eventyr","Religion"],
+correct:0
+}
+
+];
+
+
+let questions=[];
+let page=0;
+let score=0;
+let userAnswers=[];
+let time=20;
+let timer;
+
+
+function startQuiz(level){
+
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+questions=questionsEasy;
+
+loadQuestion();
+startTimer();
+
+}
+
+
+function loadQuestion(){
+
+let q=questions[page];
+
+document.getElementById("question").innerText=
+(page+1)+". "+q.q;
+
+let html="";
+
+q.options.forEach((opt,i)=>{
+
+html+=`
+<label>
+<input type="radio" name="answer" value="${i}">
+${opt}
+</label><br>
+`;
+
+});
+
+document.getElementById("answers").innerHTML=html;
+
+time=20;
+
+}
+
+
+function nextQuestion(){
+
+let selected=document.querySelector("input[name='answer']:checked");
+
+if(selected){
+
+let answer=parseInt(selected.value);
+
+userAnswers.push(answer);
+
+if(answer===questions[page].correct) score++;
+
+}else{
+
+userAnswers.push(null);
+
+}
+
+page++;
+
+if(page>=10){
+
+finishQuiz();
+
+}else{
+
+loadQuestion();
+
+}
+
+}
+
+
+function startTimer(){
+
+timer=setInterval(()=>{
+
+time--;
+
+document.getElementById("time").innerText=time;
+
+if(time<=0){
+
+nextQuestion();
+
+}
+
+},1000);
+
+}
+
+
+function finishQuiz(){
+
+clearInterval(timer);
+
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+
+document.getElementById("score").innerText=
+"Score: "+score+" / 10";
+
+
+let review="";
+
+questions.forEach((q,i)=>{
+
+let correct=q.options[q.correct];
+
+let user=userAnswers[i]!=null ? q.options[userAnswers[i]] : "Ingen svar";
+
+review+=`
+
+<div class="answerPoster">
+
+<p><b>${i+1}. ${q.q}</b></p>
+
+<p>Ditt svar: <span class="userAnswer">${user}</span></p>
+
+<p>Riktig svar: <span class="correctAnswer">${correct}</span></p>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("review").innerHTML=review;
+
+}
+
+</script>
+
+</body>
+</html>
